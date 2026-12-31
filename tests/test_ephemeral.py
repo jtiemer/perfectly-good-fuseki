@@ -48,9 +48,26 @@ def test_teardown_ephemeral_orders_stop_rm_and_volume_rm_with_pacing(monkeypatch
     assert events == [
         ["podman", "stop", "-t", "2", "pgfuseki-it-abc"],
         ("sleep", 0.1),
-        ["podman", "rm", "-f", "pgfuseki-it-abc"],
+        ["podman", "rm", "-f", "-v", "pgfuseki-it-abc"],
         ("sleep", 0.1),
         ["podman", "volume", "rm", "-f", "pgfuseki-it-data-abc"],
+    ]
+
+
+def test_teardown_ephemeral_removes_anonymous_volumes_without_named_volume(monkeypatch: pytest.MonkeyPatch) -> None:
+    events: list[object] = []
+
+    def fake_run_cmd(cmd: list[str], **_kw: object) -> subprocess.CompletedProcess[str]:
+        events.append(cmd)
+        return subprocess.CompletedProcess(cmd, 0, stdout="", stderr="")
+
+    monkeypatch.setattr(ephemeral, "teardown_pace_seconds", lambda _runtime: 0)
+    monkeypatch.setattr(ephemeral, "run_cmd", fake_run_cmd)
+
+    ephemeral.teardown_ephemeral("podman", container="pgfuseki-it-abc")
+    assert events == [
+        ["podman", "stop", "-t", "2", "pgfuseki-it-abc"],
+        ["podman", "rm", "-f", "-v", "pgfuseki-it-abc"],
     ]
 
 
