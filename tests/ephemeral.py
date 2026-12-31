@@ -56,13 +56,13 @@ def teardown_ephemeral(
     container: str | None = None,
     volume: str | None = None,
 ) -> None:
-    """Gracefully stop then remove an ephemeral test container and its named volume."""
+    """Gracefully stop then remove an ephemeral test container and its volumes."""
     pace = teardown_pace_seconds(runtime)
     if container:
         run_cmd([runtime, "stop", "-t", "2", container], capture=True, check=False)
         if pace > 0:
             time.sleep(pace)
-        run_cmd([runtime, "rm", "-f", container], capture=True, check=False)
+        run_cmd([runtime, "rm", "-f", "-v", container], capture=True, check=False)
     if volume:
         if pace > 0:
             time.sleep(pace)
